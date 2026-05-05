@@ -3,7 +3,10 @@ using UnityEngine;
 public class PlayerMove : MonoBehaviour
 {
     Rigidbody2D body;
-    public float jumpForce = 10;
+    public float jumpForce = 2f;
+    public float jumpCooldown = 0.5f;
+    private float jumpCooldownTimer = 0f;
+    //public bool isGrounded;
 
     void Start()
     {
@@ -13,12 +16,39 @@ public class PlayerMove : MonoBehaviour
     void FixedUpdate()
     {
         float move = Input.GetAxis("Horizontal");
-        Debug.Log(move); // IMPORTANT
         body.linearVelocity = new Vector2(move * 2f, body.linearVelocity.y);
+    }
 
-        if(Input.GetButtonDown("Jump"))
+    void Update()
+    {
+        if (jumpCooldownTimer > 0f)
+            jumpCooldownTimer -= Time.deltaTime;
+
+        if (Input.GetKeyDown(KeyCode.Space))
         {
-            body.AddForce(new Vector2(body.linearVelocityY, jumpForce));
+            if (jumpCooldownTimer <= 0f)
+            {
+                body.linearVelocity = new Vector2(body.linearVelocity.x, jumpForce);
+                jumpCooldownTimer = jumpCooldown;
+            }
+        }
+    }
+
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.CompareTag("FireCoin"))
+        {
+            Destroy(other.gameObject);
+        }
+
+        if (other.CompareTag("SunCoin"))
+        {
+            Destroy(other.gameObject);
+        }
+
+        if (other.CompareTag("WaterCoin"))
+        {
+            Destroy(other.gameObject);
         }
     }
 }
